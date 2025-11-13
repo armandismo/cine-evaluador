@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Sistema de Evaluación de Películas</title>
+    
+    <!-- PWA Meta Tags -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#e50914">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="CineEvaluador">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #1a1a1a;
+            color: #ffffff;
+            padding: 20px;
+            line-height: 1.6;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #2d2d2d;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #e50914;
+        }
+
+        .movie-form {
+            background: #3a3a3a;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #555;
+            border-radius: 4px;
+            background: #2d2d2d;
+            color: white;
+            font-size: 16px;
+        }
+
+        input[type="number"] {
+            width: 80px;
+        }
+
+        .category {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: #444;
+            margin-bottom: 8px;
+            border-radius: 4px;
+            touch-action: manipulation;
+        }
+
+        .category-name {
+            flex: 1;
+            font-size: 14px;
+        }
+
+        button {
+            background: #e50914;
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            width: 100%;
+            margin-top: 10px;
+            touch-action: manipulation;
+        }
+
+        button:hover, button:active {
+            background: #f40612;
+        }
+
+        .btn-edit {
+            background: #ffa500;
+            width: auto;
+            padding: 10px 20px;
+            margin: 5px;
+            font-size: 14px;
+        }
+
+        .btn-delete {
+            background: #dc143c;
+            width: auto;
+            padding: 10px 20px;
+            margin: 5px;
+            font-size: 14px;
+        }
+
+        .total-score {
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            margin: 20px 0;
+            padding: 15px;
+            background: #333;
+            border-radius: 8px;
+        }
+
+        .movies-list {
+            margin-top: 30px;
+        }
+
+        .movie-card {
+            background: #3a3a3a;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #e50914;
+        }
+
+        .movie-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .movie-title {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .movie-score {
+            font-size: 20px;
+            color: #e50914;
+            font-weight: bold;
+        }
+
+        .movie-details {
+            font-size: 14px;
+            color: #ccc;
+            margin-bottom: 10px;
+        }
+
+        .movie-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-sort {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .search-sort input, .search-sort select {
+            padding: 12px;
+            border: 1px solid #555;
+            border-radius: 4px;
+            background: #2d2d2d;
+            color: white;
+            flex: 1;
+            font-size: 16px;
+        }
+
+        .install-btn {
+            background: #28a745;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                padding: 15px;
+            }
+            
+            .category-name {
+                font-size: 12px;
+            }
+            
+            input[type="number"] {
+                width: 60px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <button id="installButton" class="install-btn">Instalar App</button>
+        
+        <h1>🎬 Mi Sistema de Evaluación de Películas</h1>
+        
+        <div class="movie-form">
+            <h2>Agregar Nueva Película</h2>
+            <div class="form-group">
+                <label for="movieTitle">Título de la Película:</label>
+                <input type="text" id="movieTitle" placeholder="Ej: Top Gun: Maverick">
+            </div>
+            
+            <h3>Puntuaciones (1-10)</h3>
+            
+            <div class="category">
+                <span class="category-name">Edición</span>
+                <input type="number" id="edicion" min="1" max="10" value="5">
+            </div>
+            
+            <div class="category">
+                <span class="category-name">Sonido</span>
+                <input type="number" id="sonido" min="1" max="10" value="5">
+            </div>
+            
+            <div class="category">
+                <span class="category-name">Diseño de Producción</span>
+                <input type="number" id="disenoProduccion" min="1" max="10" value="5">
+            </div>
+            
+            <div class="category">
+                <span class="category-name">Banda Sonora</span>
+                <input type="number" id="bandaSonora" min="1" max="10" value="5">
+            </div>
+            
+            <div class="category">
+                <span class="category-name">Director de Fotografía</span>
+                <input type="number" id="directorFotografia" min="1" max="10" value="5">
+            </div>
+            
+            <div class="category">
+                <span class="category-name">Actuaciones</span>
+                <input type="number" id="actuaciones" min="1" max="10" value="5">
+            </div>
+            
+            <div class="category">
+                <span class="category-name">Guion</span>
+                <input type="number" id="guion" min="1" max="10" value="5">
+            </div>
+            
+            <div class="category">
+                <span class="category-name">Dirección</span>
+                <input type="number" id="direccion" min="1" max="10" value="5">
+            </div>
+            
+            <div class="category">
+                <span class="category-name">Impacto</span>
+                <input type="number" id="impacto" min="1" max="10" value="5">
+            </div>
+            
+            <div class="category">
+                <span class="category-name">Novedad</span>
+                <input type="number" id="novedad" min="1" max="10" value="5">
+            </div>
+            
+            <div class="total-score" id="totalScore">
+                Puntuación Total: <span id="scoreValue">50</span>/100
+            </div>
+            
+            <button onclick="guardarPelicula()">Guardar Película</button>
+        </div>
+
+        <div class="search-sort">
+            <input type="text" id="searchInput" placeholder="Buscar por título..." oninput="filtrarPeliculas()">
+            <select id="sortSelect" onchange="ordenarPeliculas()">
+                <option value="fecha">Más recientes primero</option>
+                <option value="puntuacion">Mayor puntuación primero</option>
+                <option value="titulo">Orden alfabético</option>
+            </select>
+        </div>
+        
+        <div class="movies-list" id="moviesList">
+            <h2>Mis Películas Evaluadas</h2>
+            <div id="moviesContainer">
+                <!-- Las películas aparecerán aquí -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Array para almacenar las películas
+        let peliculas = [];
+
+        // Cargar películas desde localStorage al iniciar
+        function cargarPeliculas() {
+            const peliculasGuardadas = localStorage.getItem('peliculas');
+            if (peliculasGuardadas) {
+                peliculas = JSON.parse(peliculasGuardadas);
+            }
+            actualizarListaPeliculas();
+        }
+
+        // Guardar películas en localStorage
+        function guardarEnLocalStorage() {
+            localStorage.setItem('peliculas', JSON.stringify(peliculas));
+        }
+
+        // Función para calcular el total en tiempo real
+        function actualizarTotal() {
+            const categorias = [
+                'edicion', 'sonido', 'disenoProduccion', 'bandaSonora', 
+                'directorFotografia', 'actuaciones', 'guion', 'direccion', 
+                'impacto', 'novedad'
+            ];
+            
+            let total = 0;
+            categorias.forEach(categoria => {
+                const valor = parseInt(document.getElementById(categoria).value) || 0;
+                total += valor;
+            });
+            
+            document.getElementById('scoreValue').textContent = total;
+        }
+
+        // Función para guardar una nueva película
+        function guardarPelicula() {
+            const titulo = document.getElementById('movieTitle').value.trim();
+            
+            if (!titulo) {
+                alert('Por favor, ingresa un título para la película');
+                return;
+            }
+
+            const pelicula = {
+                id: Date.now(), // ID único basado en timestamp
+                titulo: titulo,
+                edicion: parseInt(document.getElementById('edicion').value),
+                sonido: parseInt(document.getElementById('sonido').value),
+                disenoProduccion: parseInt(document.getElementById('disenoProduccion').value),
+                bandaSonora: parseInt(document.getElementById('bandaSonora').value),
+                directorFotografia: parseInt(document.getElementById('directorFotografia').value),
+                actuaciones: parseInt(document.getElementById('actuaciones').value),
+                guion: parseInt(document.getElementById('guion').value),
+                direccion: parseInt(document.getElementById('direccion').value),
+                impacto: parseInt(document.getElementById('impacto').value),
+                novedad: parseInt(document.getElementById('novedad').value),
+                fecha: new Date().toLocaleDateString('es-ES')
+            };
+
+            // Calcular total
+            pelicula.total = Object.values(pelicula).reduce((sum, val) => 
+                typeof val === 'number' ? sum + val : sum, 0
+            );
+
+            // Agregar al array
+            peliculas.unshift(pelicula);
+
+            // Actualizar la interfaz y guardar en localStorage
+            actualizarListaPeliculas();
+            guardarEnLocalStorage();
+
+            // Limpiar el formulario
+            document.getElementById('movieTitle').value = '';
+            document.querySelectorAll('input[type="number"]').forEach(input => {
+                input.value = 5;
+            });
+            actualizarTotal();
+        }
+
+        // Función para eliminar una película
+        function eliminarPelicula(id) {
+            if (confirm('¿Estás seguro de que quieres eliminar esta película?')) {
+                peliculas = peliculas.filter(p => p.id !== id);
+                actualizarListaPeliculas();
+                guardarEnLocalStorage();
+            }
+        }
+
+        // Función para editar una película
+        function editarPelicula(id) {
+            const pelicula = peliculas.find(p => p.id === id);
+            if (pelicula) {
+                // Llenar el formulario con los datos de la película
+                document.getElementById('movieTitle').value = pelicula.titulo;
+                document.getElementById('edicion').value = pelicula.edicion;
+                document.getElementById('sonido').value = pelicula.sonido;
+                document.getElementById('disenoProduccion').value = pelicula.disenoProduccion;
+                document.getElementById('bandaSonora').value = pelicula.bandaSonora;
+                document.getElementById('directorFotografia').value = pelicula.directorFotografia;
+                document.getElementById('actuaciones').value = pelicula.actuaciones;
+                document.getElementById('guion').value = pelicula.guion;
+                document.getElementById('direccion').value = pelicula.direccion;
+                document.getElementById('impacto').value = pelicula.impacto;
+                document.getElementById('novedad').value = pelicula.novedad;
+                
+                actualizarTotal();
+                
+                // Eliminar la película original
+                eliminarPelicula(id);
+                
+                // Hacer scroll al formulario
+                document.querySelector('.movie-form').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // Función para filtrar películas
+        function filtrarPeliculas() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            actualizarListaPeliculas(searchTerm);
+        }
+
+        // Función para ordenar películas
+        function ordenarPeliculas() {
+            const criterio = document.getElementById('sortSelect').value;
+            
+            switch(criterio) {
+                case 'fecha':
+                    peliculas.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+                    break;
+                case 'puntuacion':
+                    peliculas.sort((a, b) => b.total - a.total);
+                    break;
+                case 'titulo':
+                    peliculas.sort((a, b) => a.titulo.localeCompare(b.titulo));
+                    break;
+            }
+            
+            actualizarListaPeliculas();
+        }
+
+        // Función para actualizar la lista de películas en la interfaz
+        function actualizarListaPeliculas(filtro = '') {
+            const container = document.getElementById('moviesContainer');
+            
+            let peliculasMostradas = peliculas;
+            if (filtro) {
+                peliculasMostradas = peliculas.filter(p => 
+                    p.titulo.toLowerCase().includes(filtro)
+                );
+            }
+
+            if (peliculasMostradas.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #888;">No se encontraron películas.</p>';
+                return;
+            }
+
+            container.innerHTML = peliculasMostradas.map(pelicula => `
+                <div class="movie-card">
+                    <div class="movie-header">
+                        <div class="movie-title">${pelicula.titulo}</div>
+                        <div class="movie-score">${pelicula.total}/100</div>
+                    </div>
+                    <div class="movie-details">
+                        <strong>Detalles:</strong> 
+                        Edición: ${pelicula.edicion} | 
+                        Sonido: ${pelicula.sonido} | 
+                        Diseño: ${pelicula.disenoProduccion} | 
+                        Banda Sonora: ${pelicula.bandaSonora} | 
+                        Fotografía: ${pelicula.directorFotografia}<br>
+                        Actuaciones: ${pelicula.actuaciones} | 
+                        Guion: ${pelicula.guion} | 
+                        Dirección: ${pelicula.direccion} | 
+                        Impacto: ${pelicula.impacto} | 
+                        Novedad: ${pelicula.novedad}<br>
+                        <em>Evaluada el: ${pelicula.fecha}</em>
+                    </div>
+                    <div class="movie-actions">
+                        <button class="btn-edit" onclick="editarPelicula(${pelicula.id})">Editar</button>
+                        <button class="btn-delete" onclick="eliminarPelicula(${pelicula.id})">Eliminar</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // PWA: Registrar Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('sw.js')
+                    .then(registration => {
+                        console.log('Service Worker registrado con éxito: ', registration);
+                    })
+                    .catch(error => {
+                        console.log('Error al registrar el Service Worker: ', error);
+                    });
+            });
+        }
+
+        // PWA: Manejar instalación
+        let deferredPrompt;
+        const installButton = document.getElementById('installButton');
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            installButton.style.display = 'block';
+        });
+
+        installButton.addEventListener('click', async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    installButton.style.display = 'none';
+                }
+                deferredPrompt = null;
+            }
+        });
+
+        window.addEventListener('appinstalled', () => {
+            installButton.style.display = 'none';
+            deferredPrompt = null;
+        });
+
+        // Inicializar
+        document.addEventListener('DOMContentLoaded', function() {
+            cargarPeliculas();
+            actualizarTotal();
+            
+            // Agregar event listeners a todos los inputs numéricos
+            document.querySelectorAll('input[type="number"]').forEach(input => {
+                input.addEventListener('input', actualizarTotal);
+            });
+        });
+    </script>
+</body>
+</html>
